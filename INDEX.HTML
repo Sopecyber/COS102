@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COS 102 CBT Test</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<div class="watermark">
+    <h2>DESIGNED BY SOPE</h2>
+    <p>CBT Examination System</p>
+</div>
+
+<div class="container">
+
+<h1>COS 102 CBT TEST</h1>
+
+<div id="timer">20:00</div>
+
+<div id="quiz-container"></div>
+
+<div class="btn-box">
+<button onclick="previousQuestion()">Previous</button>
+<button onclick="nextQuestion()">Next</button>
+<button onclick="submitQuiz()">Submit</button>
+</div>
+
+<div id="result"></div>
+
+<div class="whatsapp">
+<a href="https://wa.me/09163515671" target="_blank">
+Contact me on WhatsApp for your website design
+</a>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+question:"What best defines computing?",
+options:["Using computers only for entertainment","Solving problems using logical thinking and systematic methods","Buying computer parts","Storing files only"],
+answer:1
+},
+
+{
+question:"Raw facts such as names and numbers are called:",
+options:["Information","Output","Data","Software"],
+answer:2
+},
+
+{
+question:"Operations performed on data in the IPO cycle are called:",
+options:["Input","Process","Output","Storage"],
+answer:1
+},
+
+{
+question:"A step-by-step procedure used to solve a problem is called:",
+options:["Heuristic","Hardware","Algorithm","Data"],
+answer:2
+},
+
+{
+question:"Which of these is an example of hardware?",
+options:["Microsoft Word","Operating System","Keyboard","Application"],
+answer:2
+},
+
+{
+question:"The first step in problem-solving is:",
+options:["Implement the solution","Understand the problem","Test the result","Design a solution"],
+answer:1
+},
+
+{
+question:"A problem with familiar steps and easy solutions is known as:",
+options:["Non-routine problem","Complex problem","Routine problem","Unsolvable problem"],
+answer:2
+},
+
+{
+question:"Problems that may have multiple solutions require:",
+options:["Memorization","Critical thinking","Guessing only","Hardware"],
+answer:1
+},
+
+{
+question:"Which is NOT a characteristic of a good algorithm?",
+options:["Clear","Infinite","Effective","Finite"],
+answer:1
+},
+
+{
+question:"A shortcut method that gives a quick solution but may not be perfect is:",
+options:["Algorithm","Software","Heuristic","Automation"],
+answer:2
+},
+
+{
+question:"Which of these is a heuristic technique?",
+options:["Trial and Error","Installing software","Data processing","Coding only"],
+answer:0
+},
+
+{
+question:"A problem with no definite algorithmic solution is:",
+options:["Solvable","Routine","Unsolvable","Simple"],
+answer:2
+},
+
+{
+question:"Focusing only on important details while ignoring unnecessary ones is called:",
+options:["Reduction","Abstraction","Research","Proof"],
+answer:1
+},
+
+{
+question:"Solving a new problem by comparing it with a similar one is known as:",
+options:["Analogy","Brainstorming","Literal Thinking","Automation"],
+answer:0
+},
+
+{
+question:"Generating many ideas without judging them is called:",
+options:["Research","Brainstorming","Proof","Reduction"],
+answer:1
+},
+
+{
+question:"Making an assumption and checking whether it is correct is known as:",
+options:["Research","Hypothesis Testing","Morphological Analysis","Proof"],
+answer:1
+},
+
+{
+question:"Breaking a complex problem into smaller, simpler parts is called:",
+options:["Reduction","Analogy","Automation","Research"],
+answer:0
+},
+
+{
+question:"Solving problems using straightforward, direct reasoning without hidden meanings is:",
+options:["Brainstorming","Literal Thinking","Abstraction","Trial and Error"],
+answer:1
+},
+
+{
+question:"Comparing the current state with the desired goal and reducing the gap step by step is:",
+options:["Means-End Analysis","Research","Proof","Algorithm"],
+answer:0
+},
+
+{
+question:"Combining a problem with unrelated ideas to create new solutions is called:",
+options:["Method of Focal Object","Reduction","Data Processing","Literal Thinking"],
+answer:0
+},
+
+{
+question:"Exploring all possible combinations of a problem's parameters is known as:",
+options:["Morphological Analysis","Brainstorming","Algorithm","Automation"],
+answer:0
+},
+
+{
+question:"Collecting information from reliable sources to guide solutions is called:",
+options:["Research","Abstraction","Heuristic","Proof"],
+answer:0
+},
+
+{
+question:"Finding the fundamental reason behind a problem is known as:",
+options:["Root Cause Analysis","Trial and Error","Analogy","Reduction"],
+answer:0
+},
+
+{
+question:"Using logical or mathematical evidence to confirm a solution is called:",
+options:["Proof","Research","Brainstorming","Hypothesis Testing"],
+answer:0
+},
+
+{
+question:"Divide and Conquer works by:",
+options:["Ignoring smaller problems","Splitting a big problem into smaller parts and combining the results","Making random guesses","Using only one solution"],
+answer:1
+},
+
+{
+question:"Binary search is an example of which problem-solving technique?",
+options:["Abstraction","Divide and Conquer","Brainstorming","Research"],
+answer:1
+},
+
+{
+question:"Which of these can be used to represent an algorithm?",
+options:["Pseudocode","Monitor","Printer","Keyboard"],
+answer:0
+},
+
+{
+question:"Before solving a problem, you should identify:",
+options:["Inputs, outputs, and constraints","The computer brand only","The internet speed only","The programming language only"],
+answer:0
+},
+
+{
+question:"The main purpose of automation in computing is to:",
+options:["Increase manual work","Perform tasks automatically using computers","Remove hardware","Prevent data processing"],
+answer:1
+},
+
+{
+question:"A problem that has a solution and can have an algorithm designed for it is called:",
+options:["Unsolvable problem","Complex problem","Solvable problem","Non-routine problem"],
+answer:2
+}
+
+];
+
+let currentQuestion = 0;
+let userAnswers = [];
+
+function loadQuestion(){
+
+let q = questions[currentQuestion];
+
+let html = `
+<h2>Question ${currentQuestion+1} of ${questions.length}</h2>
+<p>${q.question}</p>
+`;
+
+q.options.forEach((option,index)=>{
+
+html += `
+<label class="option">
+<input type="radio"
+name="answer"
+value="${index}"
+${userAnswers[currentQuestion] == index ? "checked" : ""}
+onclick="userAnswers[${currentQuestion}] = ${index}">
+${option}
+</label>
+`;
+
+});
+
+document.getElementById("quiz-container").innerHTML = html;
+
+}
+
+function nextQuestion(){
+
+if(currentQuestion < questions.length-1){
+currentQuestion++;
+loadQuestion();
+}
+
+}
+
+function previousQuestion(){
+
+if(currentQuestion > 0){
+currentQuestion--;
+loadQuestion();
+}
+
+}
+
+function submitQuiz(){
+
+let score = 0;
+let review = "";
+
+questions.forEach((q,index)=>{
+
+let userAnswer = userAnswers[index];
+
+if(userAnswer == q.answer){
+score++;
+}
+
+review += `
+<div class="review-box">
+<h3>Question ${index+1}</h3>
+<p>${q.question}</p>
+`;
+
+q.options.forEach((option,optIndex)=>{
+
+let cssClass = "";
+
+if(optIndex == q.answer){
+cssClass = "correct";
+}
+else if(optIndex == userAnswer){
+cssClass = "wrong";
+}
+
+review += `
+<div class="${cssClass}">
+${option}
+</div>
+`;
+
+});
+
+review += `</div>`;
+
+});
+
+document.getElementById("result").innerHTML =
+`
+<h2>Your Score: ${score}/${questions.length}</h2>
+${review}
+`;
+
+}
+
+let timeLeft = 1200;
+
+let timer = setInterval(function(){
+
+let minutes = Math.floor(timeLeft/60);
+let seconds = timeLeft%60;
+
+document.getElementById("timer").innerHTML =
+minutes + ":" + (seconds < 10 ? "0"+seconds : seconds);
+
+timeLeft--;
+
+if(timeLeft < 0){
+clearInterval(timer);
+submitQuiz();
+}
+
+},1000);
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
